@@ -27,22 +27,26 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define ARIF_INTERNAL
-#define ARIF_UNUSED
-#ifdef __has_attribute
-#  if __has_attribute(visibility)
-#    undef  ARIF_INTERNAL
-#    define ARIF_INTERNAL  __attribute__((visibility("hidden")))
-#  endif
-#  if __has_attribute(unused)
-#    undef  ARIF_UNUSED
-#    define ARIF_UNUSED  __attribute__((unused))
-#  endif
-#  if !defined(ARIF_CTOR) && __has_attribute(constructor)
-#    define ARIF_CTOR  __attribute__((constructor))
-#  endif
+#ifndef __has_attribute
+#  define  __has_attribute(name)  0
+#endif
+
+#if __has_attribute(visibility)
+#  define ARIF_INTERNAL  __attribute__((visibility("hidden")))
+#else
+#  define ARIF_INTERNAL
+#endif
+
+#if __has_attribute(unused)
+#  define ARIF_UNUSED  __attribute__((unused))
+#else
+#  define ARIF_UNUSED
 #endif
 #define ARIF_UNUSED_ARG(name)  name##_unused_ ARIF_UNUSED
+
+#if !defined(ARIF_CTOR) && __has_attribute(constructor)
+#  define ARIF_CTOR  __attribute__((constructor))
+#endif
 
 #if defined(__APPLE__)
 #  define ARIF_SHLIB_SUFFIX ".dylib"
