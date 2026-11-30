@@ -44,6 +44,12 @@
 #endif
 #define ARIF_UNUSED_ARG(name)  name##_unused_ ARIF_UNUSED
 
+#if __has_attribute(format)
+#  define ARIF_PRINTF(f, a)  __attribute__((format(printf, f, a)))
+#else
+#  define ARIF_PRINTF(f, a)
+#endif
+
 #if !defined(ARIF_CTOR) && __has_attribute(constructor)
 #  define ARIF_CTOR  __attribute__((constructor))
 #endif
@@ -112,6 +118,7 @@ xgetenv (
     return val;
 }
 
+ARIF_PRINTF(2, 3)
 static inline int
 xasprintf (
     char       **strp,

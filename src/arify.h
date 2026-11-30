@@ -51,6 +51,7 @@ struct arify_frontend {
 };
 
 ARIF_INTERNAL
+ARIF_PRINTF(2, 3)
 void
 arify_logf_ (
     char const *level,
