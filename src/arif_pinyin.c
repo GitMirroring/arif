@@ -335,10 +335,13 @@ arif_pinyin_query (
             break;
         }
 
+        int replace_len = cand_replace_len(cand, ctx->parsed_len);
+        xassert(replace_len >= 0 && replace_len <= (int) ctx->parsed_len);
+
         page[i] = (struct arif_cand) {
             .text        = cand_str,
             .text_len    = strlen(cand_str),
-            .replace_len = cand_replace_len(cand, ctx->parsed_len),
+            .replace_len = replace_len,
         };
     }
     ctx->cands_fetched += i;
