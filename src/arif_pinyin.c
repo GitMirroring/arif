@@ -70,21 +70,21 @@ cand_replace_len (
     lookup_candidate_t const *cand,
     int                       max_len
 ) {
-    struct cand_internal {
-        lookup_candidate_type_t candidate_type;
-        gchar *phrase_string;
-        phrase_token_t token;
-        guint8 phrase_length;
-        gint8 nbest_index;
-        guint16 begin;
-        guint16 end;
-        guint32 freq;
-    };
-
     // XXX: libpinyin does not expose the length of input text to be replaced
     //      by a candidate (can only be obtained when choosing candidate).
     //      This hack may no longer work if the upstream changes struct layout.
-    struct cand_internal const *cand_i = (struct cand_internal const *) cand;
+    //      See 'struct _lookup_candidate_t' in libpinyin 'src/pinyin.cpp'.
+    struct cand_internal {
+        lookup_candidate_type_t candidate_type;
+
+        gchar          *phrase_string;
+        phrase_token_t  token;
+        guint8          phrase_length;
+        gint8           nbest_index;
+        guint16         begin;
+        guint16         end;
+        guint32         freq;
+    } const *cand_i = (struct cand_internal const *) cand;
 
     lookup_candidate_type_t cand_type = cand_i->candidate_type;
     if (cand_type == NBEST_MATCH_CANDIDATE || cand_type == LONGER_CANDIDATE) {
@@ -138,7 +138,7 @@ init_pinyin (void)
 
     int scheme = atoi(xgetenv("ARIF_PINYIN_INPUT_SCHEME", ""));
 
-    char const *mode = xgetenv("ARIF_PINYIN_INPUT_MODE", "full_pinyin");
+    char const *mode = xgetenv("ARIF_PINYIN_INPUT_MODE", "");
     if (0 == strcmp("double_pinyin", mode)) {
         parse_pinyin = pinyin_parse_more_double_pinyins;
         if (scheme > 0) {
@@ -279,11 +279,8 @@ arif_pinyin_query (
             }
         }
 
-        char *buf = xmalloc(offset + len + 2);
-        memcpy(buf, line, offset);
-        buf[offset] = '\0';
-        memcpy(buf + offset + 1, line + offset, len);
-        buf[offset + 1 + len] = '\0';
+        char *buf;
+        xasprintf(&buf, "%.*s%c%.*s", offset, line, '\0', len, line + offset);
 
         ctx->parsed_len = parse_pinyin(inst, buf + offset + 1);
         pinyin_guess_sentence_with_prefix(inst, buf);
@@ -319,9 +316,7 @@ arif_pinyin_query (
     if ((guint) num_cands > ctx->cands_total - ctx->cands_fetched) {
         num_cands = ctx->cands_total - ctx->cands_fetched;
     }
-
-    struct arif_cand *page = xmalloc(sizeof(struct arif_cand) * num_cands);
-    ctx->cands_page = page;
+    ctx->cands_page = xmalloc(sizeof(struct arif_cand) * num_cands);
 
     int i = 0;
     for (; i < num_cands; ++i) {
@@ -338,14 +333,14 @@ arif_pinyin_query (
         int replace_len = cand_replace_len(cand, ctx->parsed_len);
         xassert(replace_len >= 0 && replace_len <= (int) ctx->parsed_len);
 
-        page[i] = (struct arif_cand) {
+        ctx->cands_page[i] = (struct arif_cand) {
             .text        = cand_str,
             .text_len    = strlen(cand_str),
             .replace_len = replace_len,
         };
     }
     ctx->cands_fetched += i;
-    *cands_ptr = page;
+    *cands_ptr = ctx->cands_page;
     return i;
 }
 
