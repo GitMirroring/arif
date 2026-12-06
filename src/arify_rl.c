@@ -61,7 +61,8 @@ static struct arify_rl_ctx {
     struct arify_rl_engine *engines;
     struct arify_rl_engine *current_engine;
     char const             *word_break_chars;
-    int                     enabled;
+
+    unsigned enabled : 1;
 } rlctx;
 
 static char **

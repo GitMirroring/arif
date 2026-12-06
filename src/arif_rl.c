@@ -36,9 +36,10 @@ static struct {
     char const           *word_break_chars;
     rl_completion_func_t *comp_func;
     rl_compdisp_func_t   *disp_func;
-    int                   ignore_duplicates;
-    int                   query_items;
-    int                   sort_matches;
+
+    unsigned ignore_duplicates : 1;
+    unsigned query_items       : 1;
+    unsigned sort_matches      : 1;
 } old_rl_vars;
 
 char **

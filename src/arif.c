@@ -47,8 +47,8 @@ struct arif_ctx {
     // candidate pages
     struct cand_page *current_page;
     struct cand_page *last_page;
-    int               page_num;
-    int               no_more_pages;
+    int      page_num;
+    unsigned no_more_pages : 1;
 
     // input text from previous query
     char const *old_line;
